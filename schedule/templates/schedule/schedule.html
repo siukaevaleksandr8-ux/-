@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Моё расписание - Егэшка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-calendar-alt me-2"></i>Моё расписание
+        </h1>
+        <a href="{% url 'topics:generate_schedule' %}" class="btn btn-primary">
+            <i class="fas fa-magic me-2"></i>Сгенерировать расписание
+        </a>
+    </div>
+
+    {% if not has_schedule %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-plus fa-4x text-muted mb-3"></i>
+            <h3>У вас пока нет расписания</h3>
+            <p class="text-muted">Нажмите кнопку "Сгенерировать расписание", чтобы создать персональный план подготовки</p>
+            <a href="{% url 'topics:generate_schedule' %}" class="btn btn-primary btn-lg mt-3">
+                <i class="fas fa-magic me-2"></i>Создать расписание
+            </a>
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">Ближайшие занятия</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for session in sessions %}
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-center" style="min-width: 60px;">
+                                    <div class="fw-bold">{{ session.date|date:"d.m" }}</div>
+                                    <small class="text-muted">{{ session.date|date:"D" }}</small>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ session.subtopic.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ session.subtopic.section.subject.name }} • 
+                                        {{ session.start|time:"H:i" }} — {{ session.end|time:"H:i" }}
+                                    </small>
+                                </div>
+                                <div>
+                                    {% if session.completed %}
+                                        <span class="badge bg-success">✅ Выполнено</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">⏳ Запланировано</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">Мои экзамены</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for exam in exams %}
+                        <div class="list-group-item">
+                            <h6 class="mb-1">{{ exam.subject.name }}</h6>
+                            <small class="text-muted d-block">
+                                Экзамен: {{ exam.exam_date|date:"d.m.Y" }}
+                            </small>
+                            <small class="text-muted d-block">
+                                Цель: {{ exam.target_score }} баллов
+                            </small>
+                            <small class="{% if exam.days_until_exam < 30 %}text-danger{% else %}text-muted{% endif %}">
+                                До экзамена: {{ exam.days_until_exam }} дней
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

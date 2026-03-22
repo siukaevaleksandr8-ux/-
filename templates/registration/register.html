@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Егэшка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --success: #06d6a0;
+            --danger: #ef476f;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-600: #6c757d;
+            --gray-900: #212529;
+            --white: #ffffff;
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.05);
+            --radius-lg: 12px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .register-box {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--gray-900);
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray-600);
+            font-size: 20px;
+            padding: 0 4px;
+            transition: all 0.2s;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary);
+        }
+
+        .field-error {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .password-requirements {
+            background: var(--gray-100);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin: 16px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .requirement.valid {
+            color: var(--success);
+        }
+
+        .requirement i {
+            font-size: 14px;
+            font-style: normal;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        button[type="submit"]:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        button[type="submit"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 12px;
+            color: var(--gray-600) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-box">
+        <h2>📝 Регистрация</h2>
+        
+        {% if form.errors %}
+        <div class="alert alert-error">
+            <strong>Ошибка!</strong> Проверьте правильность заполнения полей.
+        </div>
+        {% endif %}
+        
+        <form method="post" id="registerForm" autocomplete="off">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>👤 Имя пользователя</label>
+                <input type="text" 
+                       name="username" 
+                       id="username" 
+                       placeholder="Придумайте имя" 
+                       autocomplete="off"
+                       value="{{ form.username.value|default:'' }}"
+                       required>
+                <div class="field-error" id="username-error">
+                    {% if form.username.errors %}{{ form.username.errors.0 }}{% endif %}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>🔒 Пароль</label>
+                <div class="password-wrapper">
+                    <input type="password" 
+                           name="password1" 
+                           id="password1" 
+                           placeholder="Минимум 8 символов" 
+                           autocomplete="new-password"
+                           value=""
+                           required>
+                    <button type="button" class="toggle-password" onclick="togglePassword('password1', this)">🔒</button>
+                </div>
+                <div class="field-error" id="password1-error">
+                    {% if form.password1.errors %}{{ form.password1.errors.0 }}{% endif %}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>🔐 Подтверждение</label>
+                <div class="password-wrapper">
+                    <input type="password" 
+                           name="password2" 
+                           id="password2" 
+                           placeholder="Повторите пароль" 
+                           autocomplete="new-password"
+                           value=""
+                           required>
+                    <button type="button" class="toggle-password" onclick="togglePassword('password2', this)">🔒</button>
+                </div>
+                <div class="field-error" id="password2-error">
+                    {% if form.password2.errors %}{{ form.password2.errors.0 }}{% endif %}
+                </div>
+            </div>
+            
+            <div class="password-requirements" id="requirements">
+                <div class="requirement" id="length-req"><i>○</i> 8+ символов</div>
+                <div class="requirement" id="letter-req"><i>○</i> Буква</div>
+                <div class="requirement" id="number-req"><i>○</i> Цифра</div>
+                <div class="requirement" id="match-req"><i>○</i> Совпадают</div>
+            </div>
+            
+            <button type="submit" id="submit-btn" disabled>Зарегистрироваться</button>
+        </form>
+        
+        <div class="links">
+            <a href="{% url 'login' %}">Уже есть аккаунт? Войти</a>
+            <a href="{% url 'home' %}" class="back-link">← На главную</a>
+        </div>
+    </div>
+
+    <script>
+        // Показать/скрыть пароль
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🔓';
+            } else {
+                input.type = 'password';
+                btn.textContent = '🔒';
+            }
+        }
+
+        const password1 = document.getElementById('password1');
+        const password2 = document.getElementById('password2');
+        const submitBtn = document.getElementById('submit-btn');
+        
+        const reqs = {
+            length: document.getElementById('length-req'),
+            letter: document.getElementById('letter-req'),
+            number: document.getElementById('number-req'),
+            match: document.getElementById('match-req')
+        };
+
+        function updateRequirement(element, isValid) {
+            const icon = element.querySelector('i');
+            if (isValid) {
+                element.classList.add('valid');
+                icon.innerHTML = '✓';
+            } else {
+                element.classList.remove('valid');
+                icon.innerHTML = '○';
+            }
+        }
+
+        function validateForm() {
+            const pass = password1.value;
+            
+            const checks = {
+                length: pass.length >= 8,
+                letter: /[a-zA-Zа-яА-Я]/.test(pass),
+                number: /\d/.test(pass),
+                match: password2.value && pass === password2.value
+            };
+            
+            updateRequirement(reqs.length, checks.length);
+            updateRequirement(reqs.letter, checks.letter);
+            updateRequirement(reqs.number, checks.number);
+            updateRequirement(reqs.match, checks.match);
+            
+            submitBtn.disabled = !(checks.length && checks.letter && checks.number && checks.match);
+        }
+
+        password1.addEventListener('input', validateForm);
+        password2.addEventListener('input', validateForm);
+
+        // Плавное появление страницы (без очистки полей)
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

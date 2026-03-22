@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЕГЭшка — подготовка к экзаменам</title>
+    <style>
+        /* ========== СБРОС И ПЕРЕМЕННЫЕ ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #4cc9f0;
+            --accent: #f72585;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --dark: #0b132b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.04);
+            --shadow-xl: 0 20px 25px rgba(0,0,0,0.05);
+            --shadow-2xl: 0 25px 50px rgba(0,0,0,0.06);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-2xl: 32px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8faff 0%, #f0f4ff 100%);
+            color: var(--gray-900);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ========== НАВИГАЦИЯ ========== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            z-index: 1000;
+            padding: 16px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            color: var(--gray-700);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: var(--radius-lg);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .nav-button {
+            background: var(--primary);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .nav-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .nav-link-outline {
+            border: 1px solid var(--gray-300);
+            background: transparent;
+            color: var(--gray-700);
+        }
+
+        /* ========== ГЕРОЙ ========== */
+        .hero {
+            padding: 80px 0 40px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: var(--gray-900);
+        }
+
+        .hero-description {
+            font-size: 1.2rem;
+            color: var(--gray-600);
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .hero-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .hero-stat-label {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ========== КАРТОЧКИ ========== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin: 60px 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .card-description {
+            color: var(--gray-600);
+            margin-bottom: 20px;
+        }
+
+        .card-features {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .card-features li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--gray-700);
+        }
+
+        .card-features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .card-button {
+            display: block;
+            padding: 12px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .card-button.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .card-button.primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .card-button.outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .card-button.outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ========== ФУНКЦИИ ========== */
+        .features {
+            padding: 60px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            color: var(--gray-600);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 24px;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        .feature-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-text {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+        }
+
+        /* ========== ФУТЕР ========== */
+        .footer {
+            background: var(--gray-900);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: white;
+        }
+
+        .footer-description {
+            color: var(--gray-500);
+            max-width: 300px;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 16px;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--gray-500);
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid var(--gray-800);
+            color: var(--gray-600);
+        }
+
+        /* ========== АДАПТИВНОСТЬ ========== */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .cards-grid,
+            .features-grid { grid-template-columns: 1fr; }
+            .hero-stats { flex-direction: column; gap: 20px; }
+            .nav-container { flex-direction: column; gap: 16px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; }
+            .footer-content { grid-template-columns: 1fr; text-align: center; }
+            .footer-description { margin: 0 auto; }
+        }
+    </style>
+</head>
+<body>
+    <!-- НАВИГАЦИЯ -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">📚 ЕГЭшка</a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Возможности</a>
+                <a href="#stats" class="nav-link">Статистика</a>
+                <a href="#" class="nav-link">О проекте</a>
+                <a href="{% url 'login' %}" class="nav-link nav-link-outline">Вход</a>
+                <a href="{% url 'register' %}" class="nav-link nav-button">Регистрация</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ГЕРОЙ -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge">🚀 Бесплатно навсегда</div>
+            <h1>Готовься к экзаменам<br>эффективно и без стресса</h1>
+            <p class="hero-description">
+                ЕГЭшка — платформа, которая поможет системно подготовиться к ЕГЭ и ОГЭ с учётом твоих целей
+            </p>
+            
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ total_users_formatted }}</span>
+                    <span class="hero-stat-label">учеников</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ total_hours_formatted }}</span>
+                    <span class="hero-stat-label">часов занятий</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">100%</span>
+                    <span class="hero-stat-label">бесплатно</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- КАРТОЧКИ -->
+    <div class="container">
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">👤</div>
+                <h3 class="card-title">Регистрация</h3>
+                <p class="card-description">Начни свой путь к высоким баллам</p>
+                <ul class="card-features">
+                    <li>Сохранение прогресса</li>
+                    <li>Доступ с любых устройств</li>
+                    <li>Персональные рекомендации</li>
+                </ul>
+                <a href="{% url 'register' %}" class="card-button primary">Создать аккаунт</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🔐</div>
+                <h3 class="card-title">Вход</h3>
+                <p class="card-description">Продолжи с того места, где остановился</p>
+                <ul class="card-features">
+                    <li>Продолжить прогресс</li>
+                    <li>Ваши настройки</li>
+                    <li>История занятий</li>
+                </ul>
+                <a href="{% url 'login' %}" class="card-button outline">Войти</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ФУНКЦИИ -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Все инструменты в одном месте</h2>
+                <p class="section-description">Мы объединили всё необходимое для подготовки</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">📅</div>
+                    <h3 class="feature-name">Экзамены</h3>
+                    <p class="feature-text">Настрой даты и получай напоминания</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📝</div>
+                    <h3 class="feature-name">Расписание</h3>
+                    <p class="feature-text">Персональный план на неделю</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-name">Прогресс</h3>
+                    <p class="feature-text">Следи за своими достижениями</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🌈</div>
+                    <h3 class="feature-name">Настроение</h3>
+                    <p class="feature-text">Не дай стрессу победить</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✨</div>
+                    <h3 class="feature-name">Мотивация</h3>
+                    <p class="feature-text">Советы и вдохновение</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⏰</div>
+                    <h3 class="feature-name">Помодоро</h3>
+                    <p class="feature-text">Таймер для концентрации</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- СТАТИСТИКА (ОДНА, БЕЗ ДУБЛИРОВАНИЯ) -->
+    <section class="stats" id="stats" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); padding: 60px 0;">
+        <div class="container">
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; color: white; text-align: center;">
+                <div>
+                    <div style="font-size: 3rem; font-weight: 700;">{{ total_users }}</div>
+                    <div style="opacity: 0.9;">пользователей</div>
+                </div>
+                <div>
+                    <div style="font-size: 3rem; font-weight: 700;">{{ total_hours }}</div>
+                    <div style="opacity: 0.9;">часов занятий</div>
+                </div>
+                <div>
+                    <div style="font-size: 3rem; font-weight: 700;">{{ avg_streak }}</div>
+                    <div style="opacity: 0.9;">средняя серия дней</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ФУТЕР -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-logo">📚 ЕГЭшка</div>
+                    <p class="footer-description">Бесплатная платформа для подготовки к экзаменам</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Продукт</h4>
+                    <a href="#features">Возможности</a>
+                    <a href="#stats">Статистика</a>
+                    <a href="#">FAQ</a>
+                </div>
+                <div class="footer-links">
+                    <h4>О нас</h4>
+                    <a href="#">О проекте</a>
+                    <a href="#">Блог</a>
+                    <a href="#">Контакты</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© {% now "Y" %} ЕГЭшка. Сделано с ❤️ для школьников</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Плавное появление
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => document.body.style.opacity = '1', 100);
+        });
+    </script>
+</body>
+</html>

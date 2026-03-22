@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Настройка расписания - Егэшка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Настрой своё расписание
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        Расскажи, когда ты занят, чтобы мы могли составить удобное расписание подготовки.
+                        Укажи всё, что занимает твоё время: школа, кружки, сон, личные дела.
+                    </p>
+
+                    <form method="post" id="scheduleForm">
+                        {% csrf_token %}
+                        
+                        <!-- Блок: Школа -->
+                        <div class="schedule-block mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-school text-primary me-2"></i>
+                                Школа
+                            </h5>
+                            <div class="row g-3" id="school-blocks">
+                                <!-- Дни будут добавляться через JS -->
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addSchoolBlock()">
+                                <i class="fas fa-plus me-1"></i>Добавить день
+                            </button>
+                        </div>
+
+                        <!-- Блок: Кружки и секции -->
+                        <div class="schedule-block mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-futbol text-primary me-2"></i>
+                                Кружки и секции
+                            </h5>
+                            <div class="row g-3" id="club-blocks">
+                                <!-- Кружки будут добавляться через JS -->
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addClubBlock()">
+                                <i class="fas fa-plus me-1"></i>Добавить занятие
+                            </button>
+                        </div>
+
+                        <!-- Блок: Сон -->
+                        <div class="schedule-block mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-bed text-primary me-2"></i>
+                                Сон
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Ложусь спать</label>
+                                    <input type="time" class="form-control" name="sleep_start" value="23:00" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Просыпаюсь</label>
+                                    <input type="time" class="form-control" name="sleep_end" value="07:00" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Сохранить расписание
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    let schoolCounter = 0;
+    let clubCounter = 0;
+
+    function addSchoolBlock() {
+        const container = document.getElementById('school-blocks');
+        const block = document.createElement('div');
+        block.className = 'col-md-12 time-block';
+        block.innerHTML = `
+            <div class="d-flex gap-2 align-items-center">
+                <select class="form-select day-select" name="school_day_${schoolCounter}" style="width: 100px;" required>
+                    ${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}
+                </select>
+                <input type="time" class="form-control" name="school_start_${schoolCounter}" value="08:30" style="width: 120px;" required>
+                <span>—</span>
+                <input type="time" class="form-control" name="school_end_${schoolCounter}" value="14:30" style="width: 120px;" required>
+                <button type="button" class="btn btn-outline-danger btn-sm remove-block" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+        container.appendChild(block);
+        schoolCounter++;
+    }
+
+    function addClubBlock() {
+        const container = document.getElementById('club-blocks');
+        const block = document.createElement('div');
+        block.className = 'col-md-12 time-block';
+        block.innerHTML = `
+            <div class="d-flex gap-2 align-items-center">
+                <select class="form-select day-select" name="club_day_${clubCounter}" style="width: 100px;" required>
+                    ${days.map((day, i) => `<option value="${i}">${day}</option>`).join('')}
+                </select>
+                <input type="time" class="form-control" name="club_start_${clubCounter}" value="16:00" style="width: 120px;" required>
+                <span>—</span>
+                <input type="time" class="form-control" name="club_end_${clubCounter}" value="18:00" style="width: 120px;" required>
+                <input type="text" class="form-control" name="club_name_${clubCounter}" placeholder="Название" style="width: 150px;">
+                <button type="button" class="btn btn-outline-danger btn-sm remove-block" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+        container.appendChild(block);
+        clubCounter++;
+    }
+
+    // Добавляем по одному блоку по умолчанию
+    document.addEventListener('DOMContentLoaded', function() {
+        addSchoolBlock();
+        addClubBlock();
+    });
+</script>
+
+<style>
+    .schedule-block {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .time-block {
+        margin-bottom: 10px;
+    }
+    .remove-block {
+        flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+        .time-block .d-flex {
+            flex-wrap: wrap;
+        }
+        .time-block select, .time-block input {
+            width: 100% !important;
+            margin-bottom: 5px;
+        }
+    }
+</style>
+{% endblock %}

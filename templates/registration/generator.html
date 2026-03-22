@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Генератор расписания - ЕГЭшка{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-calendar-week"></i> Генератор расписания
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Система создаст персонализированное расписание на неделю на основе:
+                        <ul class="mb-0 mt-2">
+                            <li>Ваших целей подготовки ({{ goals.count }})</li>
+                            <li>Свободного времени ({{ free_slots.count }} слотов)</li>
+                            <li>Приоритета предметов</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Ваши цели</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if goals %}
+                                        <ul class="list-group list-group-flush">
+                                            {% for goal in goals %}
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <strong>{{ goal.subject }}</strong> ({{ goal.exam_type }})
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        Цель: {{ goal.target_score }} баллов
+                                                        | Приоритет: {{ goal.get_priority_display }}
+                                                    </small>
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill">{{ goal.hours_per_week|default:"-" }} ч/нед</span>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p class="text-muted">Нет целей. <a href="/onboarding/">Создайте их в онбординге</a></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">Свободное время</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if free_slots %}
+                                        <ul class="list-group list-group-flush">
+                                            {% for slot in free_slots %}
+                                            <li class="list-group-item">
+                                                <strong>{{ slot.get_day_of_week_display }}</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    {{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}
+                                                    ({{ slot.duration_hours|floatformat:1 }} ч)
+                                                </small>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p class="text-muted">Нет свободного времени. <a href="#">Добавьте в профиле</a></p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="generateBtn" class="btn btn-success btn-lg w-100" {% if not goals or not free_slots %}disabled{% endif %}>
+                        <i class="bi bi-magic"></i> Сгенерировать расписание на неделю
+                    </button>
+                    
+                    <div id="result" class="mt-3"></div>
+                </div>
+            </div>
+            
+            <!-- Сегодняшние занятия -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-day"></i> Сегодняшние занятия ({{ today|date:"d.m.Y" }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if today_sessions %}
+                        <div class="list-group">
+                            {% for session in today_sessions %}
+                            <div class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        <span class="badge bg-{% if session.is_completed %}success{% else %}primary{% endif %} me-2">
+                                            {{ session.start_time|time:"H:i" }}
+                                        </span>
+                                        {{ session.subject }}
+                                    </h6>
+                                    <small class="text-muted">{{ session.duration }} мин</small>
+                                </div>
+                                <p class="mb-1">{{ session.notes|default:"Занятие по подготовке" }}</p>
+                                <div class="mt-2">
+                                    <button class="btn btn-sm {% if session.is_completed %}btn-outline-success{% else %}btn-outline-primary{% endif %} toggle-session"
+                                            data-session-id="{{ session.id }}">
+                                        {% if session.is_completed %}
+                                            <i class="bi bi-check-circle"></i> Выполнено
+                                        {% else %}
+                                            <i class="bi bi-circle"></i> Отметить выполненным
+                                        {% endif %}
+                                    </button>
+                                    <a href="{% url 'pomodoro_timer' %}?session={{ session.id }}" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-alarm"></i> Начать Помодоро
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">На сегодня занятий нет. Сгенерируйте расписание!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Советы</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Регулярность:</strong> Занимайтесь каждый день по 1-2 часа
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Техника Помодоро:</strong> 25 минут работы + 5 минут отдыха
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Приоритеты:</strong> Сначала сложные предметы
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Отдых:</strong> Делайте перерывы между занятиями
+                        </li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <a href="{% url 'pomodoro_timer' %}" class="btn btn-warning btn-lg w-100 mb-2">
+                            <i class="bi bi-alarm"></i> Таймер Помодоро
+                        </a>
+                        <a href="/dashboard/" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="bi bi-speedometer2"></i> В личный кабинет
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const generateBtn = document.getElementById('generateBtn');
+    const resultDiv = document.getElementById('result');
+    
+    generateBtn.addEventListener('click', function() {
+        resultDiv.innerHTML = '<div class="alert alert-info">Генерация расписания...</div>';
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Генерация...';
+        
+        fetch('{% url "schedule_generate" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i>
+                        <strong>Успешно!</strong> ${data.message}
+                        <br><small>Неделя: ${data.week_start} - ${data.week_end}</small>
+                    </div>
+                `;
+                // Обновляем страницу через 2 секунды
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Ошибка:</strong> ${data.error}
+                        ${data.redirect ? '<br><a href="' + data.redirect + '">Перейти к настройкам</a>' : ''}
+                    </div>
+                `;
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="bi bi-magic"></i> Сгенерировать расписание на неделю';
+            }
+        })
+        .catch(error => {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Ошибка:</strong> ${error}
+                </div>
+            `;
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = '<i class="bi bi-magic"></i> Сгенерировать расписание на неделю';
+        });
+    });
+    
+    // Отметить занятие как выполненное
+    document.querySelectorAll('.toggle-session').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const sessionId = this.dataset.sessionId;
+            fetch(`/schedule/session/${sessionId}/toggle/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

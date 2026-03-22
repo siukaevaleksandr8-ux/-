@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Темы для изучения - Егэшка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">📚 Темы для изучения</h1>
+            <p class="text-muted">Выберите предмет, чтобы увидеть темы</p>
+        </div>
+        <a href="{% url 'topics:stats' %}" class="btn btn-outline-primary">
+            <i class="fas fa-chart-line me-2"></i>Статистика
+        </a>
+    </div>
+
+    <!-- Общий прогресс -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">📊 Общий прогресс</h5>
+                <span class="text-primary fw-bold">{{ total_progress.completed }}/{{ total_progress.total }}</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar bg-primary" 
+                     style="width: {{ total_progress.percent }}%; 
+                            background: linear-gradient(90deg, var(--primary), var(--secondary));">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список предметов -->
+    <div class="row g-4">
+        {% for item in subjects_data %}
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'topics:subject_detail' item.subject.pk %}" class="text-decoration-none">
+                <div class="card h-100 shadow-sm border-0 subject-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="subject-icon display-4 me-3">{{ item.subject.icon }}</span>
+                            <div>
+                                <h5 class="card-title mb-1 text-dark">{{ item.subject.name }}</h5>
+                                <small class="text-muted">{{ item.subject.code }}</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Прогресс</span>
+                                <span class="fw-bold text-primary">{{ item.completed }}/{{ item.total }}</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" 
+                                     style="width: {{ item.progress }}%; 
+                                            background: linear-gradient(90deg, var(--primary), var(--secondary));">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="text-primary">
+                                Перейти к темам <i class="fas fa-arrow-right ms-1"></i>
+                            </span>
+                            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+                                {{ item.progress }}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                <h3>Пока нет доступных предметов</h3>
+                <p class="text-muted">Добавьте предметы в онбординге или через админку</p>
+                {% if user.is_superuser %}
+                <a href="/admin/topics/subject/add/" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus me-2"></i>Добавить предмет
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.subject-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.03) !important;
+}
+
+.subject-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(67, 97, 238, 0.15) !important;
+}
+
+.subject-icon {
+    transition: transform 0.3s ease;
+}
+
+.subject-card:hover .subject-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.bg-primary-subtle {
+    background: rgba(67, 97, 238, 0.1);
+}
+
+.progress-bar {
+    transition: width 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeIn 0.5s ease forwards;
+}
+</style>
+{% endblock %}

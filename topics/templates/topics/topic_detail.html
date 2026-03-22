@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ subtopic.title }} - Егэшка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Навигация -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'topics:list' %}">Предметы</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'topics:subject_detail' subtopic.section.subject.pk %}">
+                {{ subtopic.section.subject.name }}
+            </a></li>
+            <li class="breadcrumb-item"><a href="{% url 'topics:subject_detail' subtopic.section.subject.pk %}#{{ subtopic.section.id }}">
+                {{ subtopic.section.name }}
+            </a></li>
+            <li class="breadcrumb-item active">{{ subtopic.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Основная информация -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="display-3">{{ subtopic.section.subject.icon }}</span>
+                        <div>
+                            <h1 class="h2 mb-2">{{ subtopic.title }}</h1>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-primary">{{ subtopic.section.subject.name }}</span>
+                                <span class="badge bg-secondary">{{ subtopic.section.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if subtopic.description %}
+                    <p class="lead mb-4">{{ subtopic.description }}</p>
+                    {% endif %}
+                    
+                    <!-- Время изучения -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="time-card theory">
+                                <i class="fas fa-book-open fa-2x mb-2"></i>
+                                <h6>Теория</h6>
+                                <span class="display-6">{{ subtopic.theory_hours }} ч</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="time-card practice">
+                                <i class="fas fa-pencil-alt fa-2x mb-2"></i>
+                                <h6>Практика</h6>
+                                <span class="display-6">{{ subtopic.practice_hours }} ч</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Кнопки действий -->
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-primary btn-lg flex-grow-1" id="startStudyBtn">
+                            <i class="fas fa-play me-2"></i>Начать изучение
+                        </button>
+                        <button class="btn btn-outline-primary btn-lg" id="markCompletedBtn">
+                            <i class="fas fa-check me-2"></i>Отметить изученным
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Материалы для изучения -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0">📚 Материалы для изучения</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fas fa-file-pdf fa-2x text-danger"></i>
+                            <div>
+                                <h6 class="mb-1">Конспект по теме</h6>
+                                <small class="text-muted">PDF • 2.3 МБ</small>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fas fa-video fa-2x text-primary"></i>
+                            <div>
+                                <h6 class="mb-1">Видеоурок</h6>
+                                <small class="text-muted">YouTube • 25 минут</small>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fas fa-tasks fa-2x text-success"></i>
+                            <div>
+                                <h6 class="mb-1">Практические задания</h6>
+                                <small class="text-muted">15 задач</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Прогресс -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">📊 Мой прогресс</h5>
+                    
+                    <div class="text-center mb-4">
+                        <div class="display-1 text-primary mb-2">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 class="h5">Статус: 
+                            <span class="badge bg-warning">В процессе</span>
+                        </h3>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Изучение теории</span>
+                            <span class="fw-bold text-primary">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Практика</span>
+                            <span class="fw-bold text-primary">0%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <span>Повторений:</span>
+                        <span class="fw-bold">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Зависимости -->
+            {% if subtopic.dependencies.exists %}
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0">🔗 Нужно изучить перед этой темой</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for dep in subtopic.dependencies.all %}
+                    <a href="{% url 'topics:topic_detail' dep.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-arrow-right text-primary"></i>
+                            <span>{{ dep.title }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.time-card {
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.time-card.theory {
+    background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(76, 201, 240, 0.1));
+}
+
+.time-card.practice {
+    background: linear-gradient(135deg, rgba(6, 214, 160, 0.1), rgba(255, 209, 102, 0.1));
+}
+
+.time-card:hover {
+    transform: translateY(-4px);
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    text-decoration: underline;
+}
+</style>
+
+<script>
+document.getElementById('markCompletedBtn')?.addEventListener('click', function() {
+    const topicId = {{ subtopic.id }};
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+    
+    fetch(`/topics/topic/${topicId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            this.innerHTML = '<i class="fas fa-check me-2"></i>Изучено!';
+            this.classList.remove('btn-outline-primary');
+            this.classList.add('btn-success');
+        }
+    });
+});
+</script>
+{% endblock %}

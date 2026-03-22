@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Личный кабинет - Егэшка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- ПРИВЕТСТВИЕ -->
+    <div class="welcome-card mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1">👋 Привет, {{ user.username }}!</h2>
+                <p class="text-muted mb-0">
+                    {{ today|date:"d.m.Y" }} • 
+                    {% now "H" as hour %}
+                    {% if hour < "12" %}☀️ Доброе утро
+                    {% elif hour < "18" %}🌤️ Хороший день
+                    {% else %}🌙 Добрый вечер
+                    {% endif %}
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'profile' %}" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-user"></i> Профиль
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОИ ПРЕДМЕТЫ -->
+    {% if active_topics %}
+    <div class="mb-4">
+        <h5 class="mb-3">📚 Мои предметы</h5>
+        <div class="row g-3">
+            {% for item in active_topics %}
+            <div class="col-md-6">
+                <div class="subject-card">
+                    <div class="subject-icon">{{ item.subject.icon }}</div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="mb-0">{{ item.subject.name }}</h6>
+                            <span class="badge bg-primary">{{ item.percent }}%</span>
+                        </div>
+                        <small class="text-muted d-block mb-2">{{ item.completed }}/{{ item.total }} тем</small>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar" style="width: {{ item.percent }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- МОТИВАЦИЯ -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="motivation-card">
+                <div class="quote-icon">"</div>
+                <p class="quote-text mb-2">{{ quote.text }}</p>
+                {% if quote.author %}
+                <p class="quote-author mb-0">— {{ quote.author }}</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="tip-card">
+                <h6 class="mb-2">🧘 Антистресс</h6>
+                <p class="small text-muted mb-0">
+                    <strong>5 минут дыхания:</strong> Сделай 5 глубоких вдохов. Это снизит тревогу и повысит концентрацию.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЫСТРЫЕ ДЕЙСТВИЯ -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <a href="{% url 'topics:list' %}" class="action-card">
+                <div class="action-icon">📚</div>
+                <div>Темы</div>
+            </a>
+        </div>
+        <div class="col-4">
+            <a href="{% url 'topics:schedule' %}" class="action-card">
+                <div class="action-icon">📅</div>
+                <div>Расписание</div>
+            </a>
+        </div>
+        <div class="col-4">
+            <a href="{% url 'profile' %}" class="action-card">
+                <div class="action-icon">👤</div>
+                <div>Профиль</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ОБЩИЙ ПРОГРЕСС -->
+    {% if total_topics > 0 %}
+    <div class="progress-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold">📊 Общий прогресс</span>
+            <span class="badge bg-primary fs-6">{{ total_completed }}/{{ total_topics }}</span>
+        </div>
+        <div class="progress" style="height: 8px;">
+            <div class="progress-bar" style="width: {{ total_percent }}%"></div>
+        </div>
+        <small class="text-muted d-block mt-2">{{ total_percent }}% выполнено</small>
+    </div>
+    {% endif %}
+</div>
+
+<!-- КНОПКА ПОМОДОРО -->
+<button class="pomodoro-fixed-btn" id="pomodoroBtn">
+    <i class="fas fa-clock"></i>
+    <span>Таймер Помодоро</span>
+</button>
+
+<!-- МОДАЛЬНОЕ ОКНО ТАЙМЕРА -->
+<div class="modal fade" id="pomodoroModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-pomodoro text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-clock me-2"></i>
+                    Таймер Помодоро
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Таймер -->
+                <div class="text-center mb-4">
+                    <div class="timer-display" id="modalTimerDisplay">25:00</div>
+                    <div class="timer-status" id="modalTimerStatus">
+                        <span class="badge bg-success px-4 py-2">Готов к работе</span>
+                    </div>
+                </div>
+
+                <!-- Кнопки управления -->
+                <div class="d-flex gap-2 mb-4">
+                    <button class="btn btn-success flex-grow-1" id="modalStartBtn">
+                        <i class="fas fa-play me-1"></i>Старт
+                    </button>
+                    <button class="btn btn-warning flex-grow-1" id="modalPauseBtn" disabled>
+                        <i class="fas fa-pause me-1"></i>Пауза
+                    </button>
+                    <button class="btn btn-secondary flex-grow-1" id="modalResetBtn">
+                        <i class="fas fa-redo me-1"></i>Сброс
+                    </button>
+                </div>
+
+                <!-- Настройки -->
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">⏱️ Работа (мин)</label>
+                        <input type="number" class="form-control" id="modalWorkTime" value="25" min="5" max="60">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">☕ Отдых (мин)</label>
+                        <input type="number" class="form-control" id="modalBreakTime" value="5" min="1" max="30">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary: #4361ee;
+    --primary-dark: #3a0ca3;
+    --pomodoro: #f72585;
+    --success: #06d6a0;
+    --warning: #ffd166;
+}
+
+.welcome-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.subject-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    transition: all 0.2s;
+    border: 1px solid #f1f3f5;
+    height: 100%;
+}
+
+.subject-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(67, 97, 238, 0.1);
+    border-color: transparent;
+}
+
+.subject-icon {
+    font-size: 32px;
+    background: #f8f9fa;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.progress {
+    background: #e9ecef;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: var(--primary);
+    border-radius: 20px;
+}
+
+.motivation-card {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+
+.quote-icon {
+    position: absolute;
+    top: -20px;
+    left: -10px;
+    font-size: 120px;
+    opacity: 0.1;
+    font-family: serif;
+}
+
+.quote-text {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+    font-style: italic;
+}
+
+.quote-author {
+    text-align: right;
+    opacity: 0.8;
+    font-size: 0.9rem;
+}
+
+.tip-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    border-left: 4px solid #4cc9f0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    height: 100%;
+}
+
+.action-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--gray-800);
+    transition: all 0.2s;
+    border: 1px solid #f1f3f5;
+    display: block;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.action-card:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(67, 97, 238, 0.2);
+}
+
+.action-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.progress-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    border: 1px solid #f1f3f5;
+}
+
+.pomodoro-fixed-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, var(--pomodoro), #b5179e);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 15px 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(247, 37, 133, 0.3);
+    z-index: 1000;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.pomodoro-fixed-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(247, 37, 133, 0.4);
+}
+
+.modal-content {
+    border: none;
+    border-radius: 24px;
+}
+
+.modal-header.bg-pomodoro {
+    background: linear-gradient(135deg, var(--pomodoro), #b5179e);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 24px;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+.modal-header .btn-close:hover {
+    opacity: 1;
+}
+
+.timer-display {
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--pomodoro);
+    font-family: 'Courier New', monospace;
+    line-height: 1;
+    text-shadow: 0 0 20px rgba(247, 37, 133, 0.2);
+}
+
+.timer-status .badge {
+    font-size: 1rem;
+    padding: 10px 24px;
+}
+
+.btn-success {
+    background: var(--success);
+    border: none;
+}
+
+.btn-warning {
+    background: var(--warning);
+    border: none;
+    color: #000;
+}
+
+.btn-success:hover, .btn-warning:hover, .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.form-control:focus {
+    border-color: var(--pomodoro);
+    box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.1);
+}
+
+.badge.bg-primary {
+    background: var(--primary) !important;
+    padding: 6px 12px;
+    font-weight: 500;
+}
+</style>
+
+<script>
+// Таймер Помодоро
+let pomodoroTimer;
+let pomodoroTimeLeft = 25 * 60;
+let pomodoroIsRunning = false;
+let pomodoroIsWork = true;
+
+const modalTimerDisplay = document.getElementById('modalTimerDisplay');
+const modalTimerStatus = document.getElementById('modalTimerStatus');
+const modalStartBtn = document.getElementById('modalStartBtn');
+const modalPauseBtn = document.getElementById('modalPauseBtn');
+const modalResetBtn = document.getElementById('modalResetBtn');
+const modalWorkTime = document.getElementById('modalWorkTime');
+const modalBreakTime = document.getElementById('modalBreakTime');
+
+function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+function updateDisplay() {
+    modalTimerDisplay.textContent = formatTime(pomodoroTimeLeft);
+    
+    if (pomodoroIsWork) {
+        modalTimerStatus.innerHTML = '<span class="badge bg-success px-4 py-2">⚡ Работаем</span>';
+    } else {
+        modalTimerStatus.innerHTML = '<span class="badge bg-warning px-4 py-2">☕ Отдыхаем</span>';
+    }
+}
+
+function toggleTimer() {
+    if (!pomodoroIsRunning) {
+        pomodoroIsRunning = true;
+        modalStartBtn.disabled = true;
+        modalPauseBtn.disabled = false;
+        
+        pomodoroTimer = setInterval(() => {
+            pomodoroTimeLeft--;
+            updateDisplay();
+            
+            if (pomodoroTimeLeft <= 0) {
+                clearInterval(pomodoroTimer);
+                pomodoroIsRunning = false;
+                modalStartBtn.disabled = false;
+                modalPauseBtn.disabled = true;
+                
+                if (pomodoroIsWork) {
+                    pomodoroIsWork = false;
+                    pomodoroTimeLeft = parseInt(modalBreakTime.value) * 60;
+                    alert('🎉 Время работы закончилось! Пора на перерыв.');
+                } else {
+                    pomodoroIsWork = true;
+                    pomodoroTimeLeft = parseInt(modalWorkTime.value) * 60;
+                    alert('⏰ Перерыв закончился! Пора работать.');
+                }
+                updateDisplay();
+            }
+        }, 1000);
+    } else {
+        clearInterval(pomodoroTimer);
+        pomodoroIsRunning = false;
+        modalStartBtn.disabled = false;
+        modalPauseBtn.disabled = true;
+    }
+}
+
+function resetTimer() {
+    clearInterval(pomodoroTimer);
+    pomodoroIsRunning = false;
+    pomodoroIsWork = true;
+    pomodoroTimeLeft = parseInt(modalWorkTime.value) * 60;
+    modalStartBtn.disabled = false;
+    modalPauseBtn.disabled = true;
+    updateDisplay();
+}
+
+// Обработчики кнопок
+modalStartBtn.addEventListener('click', toggleTimer);
+modalPauseBtn.addEventListener('click', toggleTimer);
+modalResetBtn.addEventListener('click', resetTimer);
+
+modalWorkTime.addEventListener('change', () => {
+    if (!pomodoroIsRunning && pomodoroIsWork) {
+        pomodoroTimeLeft = parseInt(modalWorkTime.value) * 60;
+        updateDisplay();
+    }
+});
+
+// Открытие модального окна
+document.getElementById('pomodoroBtn').addEventListener('click', function() {
+    const modal = new bootstrap.Modal(document.getElementById('pomodoroModal'));
+    modal.show();
+});
+
+// Сброс при закрытии (через кнопку закрытия)
+document.getElementById('pomodoroModal').addEventListener('hidden.bs.modal', function() {
+    clearInterval(pomodoroTimer);
+    pomodoroIsRunning = false;
+    pomodoroIsWork = true;
+    pomodoroTimeLeft = parseInt(modalWorkTime.value) * 60;
+    modalStartBtn.disabled = false;
+    modalPauseBtn.disabled = true;
+    updateDisplay();
+});
+
+updateDisplay();
+</script>
+{% endblock %}

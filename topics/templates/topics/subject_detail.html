@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ subject.name }} - темы | Егэшка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Навигация -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'topics:list' %}">Предметы</a></li>
+            <li class="breadcrumb-item active">{{ subject.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Заголовок предмета -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ subject.icon }} {{ subject.name }}</h1>
+            <p class="text-muted">{{ subject.description|default:'Выберите тему для изучения' }}</p>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <p>Всего тем: <strong>{{ subject_progress.total }}</strong></p>
+                    <p>Изучено: <strong class="text-primary">{{ subject_progress.completed }}</strong></p>
+                    <p>Прогресс: <strong class="text-success">{{ subject_progress.percent }}%</strong></p>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: {{ subject_progress.percent }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Разделы с темами -->
+    {% for section_data in sections %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>{{ section_data.section.name }}</h5>
+            <small>{{ section_data.completed }}/{{ section_data.total }} ({{ section_data.progress }}%)</small>
+        </div>
+        <div class="list-group list-group-flush">
+            {% for item in section_data.subtopics %}
+            <div class="list-group-item">
+                <div class="d-flex align-items-center">
+                    <input type="checkbox" 
+                           class="form-check-input me-3 topic-checkbox" 
+                           {% if item.completed %}checked{% endif %}
+                           data-topic-id="{{ item.subtopic.id }}">
+                    <div>
+                        <h6>{{ item.subtopic.title }}</h6>
+                        <small class="text-muted">
+                            Теория: {{ item.subtopic.theory_hours }} ч | 
+                            Практика: {{ item.subtopic.practice_hours }} ч
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="list-group-item text-center text-muted">
+                В этом разделе пока нет тем
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">
+        В этом предмете пока нет разделов
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+    
+    document.querySelectorAll('.topic-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const topicId = this.dataset.topicId;
+            
+            fetch(`/topics/subtopic/${topicId}/toggle/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload(); // Просто перезагружаем страницу
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
